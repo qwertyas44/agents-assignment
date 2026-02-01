@@ -373,3 +373,32 @@ The Agents framework is under active development in a rapidly evolving field. We
 </tbody>
 </table>
 <!--END_REPO_NAV-->
+
+
+## Intelligent Interruption Handling (Assignment Solution)
+
+### Problem
+The default agent behavior interrupts immediately on any detected user speech, even for passive acknowledgements such as “yeah”, “ok”, or “hmm”. This leads to poor conversational experience.
+
+### Solution
+I implemented a semantic, state-aware interruption handler that decides whether to interrupt based on:
+- Whether the agent is currently speaking
+- The semantic intent of the user’s speech
+
+### Behavior
+| Scenario | Result |
+|--------|--------|
+Agent speaking + user says “yeah / ok / hmm” | Ignored |
+Agent speaking + user says “stop / wait / no” | Agent interrupts |
+Agent silent + user says “yeah” | Normal response |
+Mixed input (“yeah but wait”) | Interrupts |
+
+### Implementation Details
+- Added a dedicated `InterruptHandler` to classify interruption intent
+- Agent speaking state is tracked directly from the TTS audio stream
+- No modifications were made to the VAD system
+- Logic is integrated cleanly into the agent lifecycle
+
+### Files Changed
+- `livekit/agents/utils/interrupt_handler.py`
+- `livekit/agents/voice/agent.py`

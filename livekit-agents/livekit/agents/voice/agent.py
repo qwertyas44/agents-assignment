@@ -30,6 +30,8 @@ if TYPE_CHECKING:
     from .audio_recognition import TurnDetectionMode
     from .io import TimedString
 
+from livekit.agents.utils.interrupt_handler import InterruptHandler
+
 
 @dataclass
 class ModelSettings:
@@ -92,6 +94,9 @@ class Agent:
 
         self._mcp_servers = mcp_servers
         self._activity: AgentActivity | None = None
+        
+        self.interrupt_handler = InterruptHandler()
+
 
     @property
     def id(self) -> str:
@@ -443,10 +448,13 @@ class Agent:
                     stream.end_input()
 
                 forward_task = asyncio.create_task(_forward_input())
+                
+                agent.interrupt_handler.set_speaking(True)
                 try:
                     async for ev in stream:
                         yield ev.frame
                 finally:
+                    agent.interrupt_handler.set_speaking(False)
                     await utils.aio.cancel_and_wait(forward_task)
 
         @staticmethod
